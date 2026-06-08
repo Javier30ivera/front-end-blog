@@ -97,6 +97,13 @@ function Feed() {
                 {comments.map((comment) => (
                     <article className="comment" key={comment.id}>
                     <div className="comment-header">
+
+                            <img
+                            className="comment-avatar"
+                            src={comment.user.profileImageUrl || "https://i.pravatar.cc/150?img=21"}
+                            alt="Foto de perfil"
+                            />
+
                         <strong>{comment.user.name}</strong>
                         <span>@{comment.user.username}</span>
                     </div>

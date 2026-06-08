@@ -1,8 +1,11 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 function Navbar() {
   const navigate = useNavigate();
+  const location = useLocation();
+
   const token = localStorage.getItem("access_token");
+  const isAuthenticated = Boolean(token);
 
   function handleLogout() {
     localStorage.removeItem("access_token");
@@ -10,24 +13,76 @@ function Navbar() {
   }
 
   return (
-    <nav className="navbar">
-      <h2>Blog Test</h2>
+    <header className="app-header">
+      <nav className="navbar">
+        <Link to={isAuthenticated ? "/feed" : "/login"} className="brand">
+          <span className="brand-icon">B</span>
+          <div>
+            <strong>Blog Test</strong>
+            <small>Technical Evaluation</small>
+          </div>
+        </Link>
 
-      <div className="nav-links">
-        {!token && <Link to="/login">Login</Link>}
-        {!token && <Link to="/register">Registro</Link>}
+        <div className="nav-links">
+          {!isAuthenticated && (
+            <>
+              <NavLink
+                to="/login"
+                className={({ isActive }) =>
+                  isActive ? "nav-link active" : "nav-link"
+                }
+              >
+                Login
+              </NavLink>
 
-        {token && <Link to="/feed">Feed</Link>}
-        {token && <Link to="/me">Perfil</Link>}
-        {token && <Link to="/change-password">Cambiar contraseña</Link>}
+              <NavLink
+                to="/register"
+                className={({ isActive }) =>
+                  isActive ? "nav-link active" : "nav-link"
+                }
+              >
+                Registro
+              </NavLink>
+            </>
+          )}
 
-        {token && (
-          <button type="button" onClick={handleLogout}>
-            Cerrar sesión
-          </button>
-        )}
-      </div>
-    </nav>
+          {isAuthenticated && (
+            <>
+              <NavLink
+                to="/feed"
+                className={({ isActive }) =>
+                  isActive ? "nav-link active" : "nav-link"
+                }
+              >
+                Feed
+              </NavLink>
+
+              <NavLink
+                to="/me"
+                className={({ isActive }) =>
+                  isActive ? "nav-link active" : "nav-link"
+                }
+              >
+                Perfil
+              </NavLink>
+
+              <NavLink
+                to="/change-password"
+                className={({ isActive }) =>
+                  isActive ? "nav-link active" : "nav-link"
+                }
+              >
+                Seguridad
+              </NavLink>
+
+              <button type="button" className="logout-button" onClick={handleLogout}>
+                Cerrar sesión
+              </button>
+            </>
+          )}
+        </div>
+      </nav>
+    </header>
   );
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../api/api";
 
 type UserProfile = {
@@ -20,6 +20,8 @@ function Profile() {
 
   async function loadProfile() {
     try {
+      setLoading(true);
+
       const response = await api.get("/me");
 
       setUser(response.data);
@@ -46,7 +48,7 @@ function Profile() {
 
   if (loading) {
     return (
-      <section className="card">
+      <section className="card profile-card">
         <p>Cargando perfil...</p>
       </section>
     );
@@ -54,43 +56,67 @@ function Profile() {
 
   if (!user) {
     return (
-      <section className="card">
+      <section className="card profile-card">
+        <h1>Perfil</h1>
         <p>No se encontró información del usuario.</p>
         {message && <p className="message">{message}</p>}
       </section>
     );
   }
 
-  return (
-    <section className="card">
-      <h1>Mi perfil</h1>
+  const profileImage =
+    user.profileImageUrl || "https://i.pravatar.cc/150?img=5";
 
-      {user.profileImageUrl && (
+  return (
+    <section className="card profile-card">
+      <div className="profile-header">
         <img
           className="profile-image"
-          src={user.profileImageUrl}
+          src={profileImage}
           alt="Foto de perfil"
         />
+
+        <div>
+          <h1>{user.name}</h1>
+          <p className="profile-username">@{user.username}</p>
+          <span className="profile-badge">Usuario autenticado</span>
+        </div>
+      </div>
+
+      <div className="profile-info">
+        <div className="profile-info-item">
+          <span>Correo</span>
+          <strong>{user.email}</strong>
+        </div>
+
+        <div className="profile-info-item">
+          <span>Usuario</span>
+          <strong>{user.username}</strong>
+        </div>
+
+        <div className="profile-info-item">
+          <span>Fecha de registro</span>
+          <strong>{new Date(user.createdAt).toLocaleString()}</strong>
+        </div>
+      </div>
+
+      {!user.profileImageUrl && (
+        <p className="profile-note">
+          No se proporcionó una foto de perfil. Se muestra una imagen temporal.
+        </p>
       )}
 
-      <p>
-        <strong>Nombre:</strong> {user.name}
-      </p>
-
-      <p>
-        <strong>Usuario:</strong> @{user.username}
-      </p>
-
-      <p>
-        <strong>Correo:</strong> {user.email}
-      </p>
-
-      <p>
-        <strong>Fecha de registro:</strong>{" "}
-        {new Date(user.createdAt).toLocaleString()}
-      </p>
-
       {message && <p className="message">{message}</p>}
+
+      <div className="profile-actions">
+        <Link className="button-link" to="/feed">
+          Ir al feed
+        </Link>
+
+        <Link className="button-link secondary" to="/change-password">
+          Cambiar contraseña
+        </Link>
+      </div>
     </section>
   );
 }
